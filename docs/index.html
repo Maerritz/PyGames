@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unsere Familien-Arcade</title>
+    <style>
+        :root {
+            --bg-color: #120d26;
+            --card-bg: #1e1740;
+            --accent-pink: #ff2a85;
+            --accent-cyan: #00f0ff;
+            --accent-yellow: #ffd60a;
+            --text-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(255, 42, 133, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(0, 240, 255, 0.15) 0%, transparent 40%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-yellow);
+            text-shadow: 0 0 15px rgba(255, 214, 10, 0.5), 3px 3px 0px var(--accent-pink);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--accent-cyan);
+            opacity: 0.9;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 960px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border: 3px solid rgba(0, 240, 255, 0.3);
+            border-radius: 20px;
+            padding: 1.75rem 1.5rem;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .game-card:hover, .game-card:active {
+            transform: translateY(-6px) scale(1.02);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 12px 28px rgba(0, 240, 255, 0.25);
+        }
+
+        .game-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .game-desc {
+            font-size: 0.95rem;
+            color: #c7c3e6;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, var(--accent-pink), #ff5e3a);
+            color: white;
+            font-weight: 800;
+            font-size: 1.05rem;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(255, 42, 133, 0.4);
+            width: 100%;
+        }
+
+        .coming-soon {
+            opacity: 0.6;
+            border-style: dashed;
+            pointer-events: none;
+        }
+
+        .coming-soon .play-btn {
+            background: #3a3266;
+            box-shadow: none;
+        }
+
+        footer {
+            margin-top: auto;
+            padding-top: 3rem;
+            font-size: 0.9rem;
+            color: #8c85b8;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🕹️ Familien-Arcade</h1>
+        <p class="subtitle">Wähle ein Spiel aus und tippe auf Start!</p>
+    </header>
+
+    <main class="games-grid">
+        
+        <!-- SPIEL 1: Beispiel-Eintrag (Ordner: docs/sterne-fangen/) -->
+        <a href="./sterne-fangen/" class="game-card">
+            <div class="game-icon">⭐</div>
+            <h2 class="game-title">Sterne fangen</h2>
+            <p class="game-desc">Sammle alle leuchtenden Sterne ein und weiche den roten Meteoriten aus!</p>
+            <div class="play-btn">▶ Spielen</div>
+        </a>
+
+        <!-- SPIEL 2: Platzhalter für euer nächstes Spiel -->
+        <div class="game-card coming-soon">
+            <div class="game-icon">🚀</div>
+            <h2 class="game-title">Nächstes Spiel</h2>
+            <p class="game-desc">Wird gerade in unserer Spiele-Werkstatt programmiert...</p>
+            <div class="play-btn">Bald fertig</div>
+        </div>
+
+    </main>
+
+    <footer>
+        Selbst programmiert mit Python & Pygame 🐍
+    </footer>
+
+</body>
+</html>
