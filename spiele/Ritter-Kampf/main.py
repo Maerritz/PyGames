@@ -84,27 +84,83 @@ def umfallen_vorbereiten(kaempfer):
     kaempfer.angriff_timer = 0
 
 
-# Die steinernen Boegen und das Publikum machen eine Roemer-Arena.
+# Ein warmer Farbverlauf gibt Himmel, Stein und Sand mehr Tiefe.
+def farbverlauf(flaeche, y_start, y_ende, oben, unten, streifen=5):
+    hoehe = max(1, y_ende - y_start)
+    for y in range(y_start, y_ende, streifen):
+        anteil = (y - y_start) / hoehe
+        farbe = tuple(
+            int(anfang + (ende - anfang) * anteil)
+            for anfang, ende in zip(oben, unten)
+        )
+        pygame.draw.rect(flaeche, farbe, (0, y, BREITE, min(streifen, y_ende - y)))
+
+
+# Mehrere Steinschichten, Boegen und Zuschauer bilden das Kolosseum.
 def arena_zeichnen(flaeche):
-    flaeche.fill((194, 149, 101))
-    pygame.draw.rect(flaeche, (139, 94, 64), (0, 85, BREITE, 270))
-    pygame.draw.rect(flaeche, STEIN, (0, 258, BREITE, 125))
+    farbverlauf(flaeche, 0, BODEN_Y, (88, 119, 153), (190, 132, 83), 5)
+    pygame.draw.circle(flaeche, (255, 226, 155), (760, 72), 49)
+    pygame.draw.circle(flaeche, (255, 241, 194), (760, 72), 34)
 
-    for x in range(28, BREITE, 112):
-        pygame.draw.rect(flaeche, (213, 180, 133), (x, 102, 74, 140), border_radius=30)
-        pygame.draw.rect(flaeche, (139, 94, 64), (x + 12, 118, 50, 124), border_radius=24)
-        pygame.draw.rect(flaeche, (224, 192, 146), (x - 5, 230, 84, 18))
+    pygame.draw.rect(flaeche, (124, 86, 65), (0, 74, BREITE, 306))
+    for reihe in range(7):
+        y = 78 + reihe * 42
+        versatz = 44 if reihe % 2 else 0
+        for x in range(-75 + versatz, BREITE, 88):
+            helligkeit = (reihe * 13 + (x // 88) * 7) % 18
+            farbe = (155 + helligkeit, 112 + helligkeit // 2, 78 + helligkeit // 3)
+            stein = pygame.Rect(x + 2, y + 2, 82, 38)
+            pygame.draw.rect(flaeche, farbe, stein, border_radius=3)
+            pygame.draw.line(flaeche, (204, 162, 119), stein.topleft, (stein.right - 4, stein.top), 2)
+            pygame.draw.line(flaeche, (100, 68, 53), (stein.left, stein.bottom), (stein.right, stein.bottom), 2)
 
-    for reihe in range(3):
-        y = 273 + reihe * 23
-        for x in range(14, BREITE, 27):
-            farben = [(225, 75, 62), (245, 195, 74), (60, 130, 195), (245, 230, 204)]
-            farbe = farben[(x // 27 + reihe * 3) % len(farben)]
-            pygame.draw.circle(flaeche, farbe, (x, y), 5)
+    # Tiefe, helle Innenboegen und Kapitelle lassen die Fenster plastischer wirken.
+    for nummer, x in enumerate(range(25, BREITE, 110)):
+        mitte_x = x + 42
+        pygame.draw.circle(flaeche, (65, 73, 82), (mitte_x, 154), 43)
+        pygame.draw.rect(flaeche, (65, 73, 82), (x - 1, 154, 86, 112))
+        pygame.draw.circle(flaeche, (103, 116, 121), (mitte_x, 156), 33)
+        pygame.draw.rect(flaeche, (103, 116, 121), (x + 9, 156, 66, 101))
+        pygame.draw.arc(flaeche, (229, 193, 145), (x - 3, 112, 90, 86), 0, math.pi, 5)
+        pygame.draw.rect(flaeche, (222, 187, 142), (x - 5, 250, 94, 13))
+        pygame.draw.rect(flaeche, (119, 83, 64), (x + 4, 266, 9, 90))
+        pygame.draw.rect(flaeche, (119, 83, 64), (x + 72, 266, 9, 90))
+        pygame.draw.rect(flaeche, (211, 176, 132), (x - 1, 352, 86, 12))
 
-    pygame.draw.rect(flaeche, SAND, (0, BODEN_Y, BREITE, ARENA_HOEHE - BODEN_Y))
-    pygame.draw.line(flaeche, (255, 225, 157), (0, BODEN_Y), (BREITE, BODEN_Y), 5)
-    pygame.draw.ellipse(flaeche, (204, 157, 89), (160, BODEN_Y + 18, 580, 40), 2)
+        for reihe in range(3):
+            for zuschauer in range(5):
+                px = x + 13 + zuschauer * 14
+                py = 200 + reihe * 18
+                farben = [(220, 82, 66), (243, 191, 83), (81, 146, 183), (238, 221, 193)]
+                farbe = farben[(nummer + reihe + zuschauer * 2) % len(farben)]
+                pygame.draw.circle(flaeche, (70, 53, 48), (px, py + 4), 5)
+                pygame.draw.circle(flaeche, farbe, (px, py + 3), 4)
+                pygame.draw.rect(flaeche, farbe, (px - 4, py + 7, 8, 8), border_radius=3)
+
+    pygame.draw.rect(flaeche, (110, 75, 57), (0, 365, BREITE, 105))
+    for x in range(0, BREITE, 90):
+        pygame.draw.rect(flaeche, (181, 139, 99), (x + 3, 373, 84, 84))
+        pygame.draw.line(flaeche, (215, 174, 127), (x + 5, 375), (x + 83, 375), 3)
+        pygame.draw.line(flaeche, (120, 83, 62), (x + 5, 454), (x + 83, 454), 3)
+
+    for x, farbe in ((84, BLAU), (816, ROT)):
+        pygame.draw.line(flaeche, GOLD, (x, 105), (x, 220), 4)
+        pygame.draw.polygon(
+            flaeche, farbe,
+            [(x, 110), (x + 47, 119), (x + 38, 163), (x, 151)],
+        )
+        pygame.draw.line(flaeche, (255, 224, 164), (x + 6, 116), (x + 37, 124), 2)
+
+    farbverlauf(flaeche, BODEN_Y, ARENA_HOEHE, (218, 174, 103), (165, 111, 63), 4)
+    pygame.draw.ellipse(flaeche, (161, 104, 60), (101, 479, 698, 72), 3)
+    pygame.draw.ellipse(flaeche, (235, 197, 128), (145, 486, 610, 56), 2)
+    pygame.draw.ellipse(flaeche, (192, 140, 81), (293, 494, 314, 38), 2)
+    for x in range(14, BREITE, 23):
+        for reihe in range(3):
+            y = BODEN_Y + 10 + (x * 7 + reihe * 19) % 76
+            farbe = (230, 190, 121) if (x + reihe) % 2 else (177, 123, 69)
+            pygame.draw.circle(flaeche, farbe, (x, y), 1 + (x + reihe) % 2)
+    pygame.draw.line(flaeche, (255, 222, 155), (0, BODEN_Y), (BREITE, BODEN_Y), 4)
 
 
 # Ein Kaempfer wird aus Ruestung, Helm, Schwert und Schild gezeichnet.
@@ -139,26 +195,79 @@ def kaempfer_zeichnen(flaeche, kaempfer, ist_gladiator, fall_fortschritt=0.0, ju
     blinkt = kaempfer.unverwundbar > 0 and int(kaempfer.unverwundbar * 18) % 2 == 0
     koerper_farbe = WEISS if blinkt else kaempfer.farbe
     helm_farbe = (178, 183, 190) if not ist_gladiator else (174, 87, 47)
-    schulter_x = x + 30 if richtung > 0 else x + 4
-    schild = pygame.Rect(schulter_x, koerper_y + 3, 15, 32 if not kaempfer.duckt else 25)
+    schulter_x = x + 32 if richtung > 0 else x - 8
+    schild_hoehe = 34 if not kaempfer.duckt else 26
+    schild = pygame.Rect(schulter_x, koerper_y + 2, 22, schild_hoehe)
     if kaempfer.blockt:
         schild.y -= 9
-        schild.height += 12
+        schild.height += 10
 
-    pygame.draw.ellipse(flaeche, (95, 65, 42), (x + 3, kaempfer.rect.bottom - 9, 42, 9))
-    pygame.draw.rect(flaeche, (67, 55, 47), (x + 8, y + kaempfer.rect.height - 18, 12, 18), border_radius=3)
-    pygame.draw.rect(flaeche, (67, 55, 47), (x + 27, y + kaempfer.rect.height - 18, 12, 18), border_radius=3)
-    pygame.draw.rect(flaeche, koerper_farbe, (x + 8, koerper_y, 31, koerper_hoehe), border_radius=6)
-    pygame.draw.rect(flaeche, kaempfer.farbe, (x + 9, koerper_y + koerper_hoehe - 9, 29, 9))
+    pygame.draw.ellipse(flaeche, (100, 67, 43), (x - 3, kaempfer.rect.bottom - 8, 52, 11))
+    if ist_gladiator:
+        cape_farbe = (126, 40, 35)
+    else:
+        cape_farbe = (30, 72, 132)
+    ruecken_x = x + 10 if richtung > 0 else x + 36
+    cape = [
+        (ruecken_x, y + 29),
+        (ruecken_x - richtung * 18, y + 48),
+        (ruecken_x - richtung * 11, y + 76),
+        (ruecken_x + richtung * 8, y + 66),
+    ]
+    pygame.draw.polygon(flaeche, (64, 42, 39), cape)
+    pygame.draw.polygon(flaeche, cape_farbe, [(px + 2, py) for px, py in cape])
+
+    bein_y = y + kaempfer.rect.height - 23
+    pygame.draw.rect(flaeche, (78, 70, 63), (x + 6, bein_y, 14, 17), border_radius=4)
+    pygame.draw.rect(flaeche, (78, 70, 63), (x + 26, bein_y, 14, 17), border_radius=4)
+    pygame.draw.rect(flaeche, helm_farbe, (x + 8, bein_y - 8, 11, 12), border_radius=3)
+    pygame.draw.rect(flaeche, helm_farbe, (x + 27, bein_y - 8, 11, 12), border_radius=3)
+    pygame.draw.line(flaeche, (224, 214, 194), (x + 10, bein_y - 3), (x + 17, bein_y - 3), 2)
+    pygame.draw.line(flaeche, (224, 214, 194), (x + 29, bein_y - 3), (x + 36, bein_y - 3), 2)
+
+    pygame.draw.rect(flaeche, DUNKEL, (x + 6, koerper_y - 2, 34, koerper_hoehe + 4), border_radius=8)
+    pygame.draw.rect(flaeche, koerper_farbe, (x + 8, koerper_y, 30, koerper_hoehe), border_radius=7)
+    if ist_gladiator:
+        pygame.draw.polygon(
+            flaeche, (190, 133, 69),
+            [(x + 13, koerper_y + 5), (x + 33, koerper_y + 5),
+             (x + 30, koerper_y + koerper_hoehe - 5), (x + 16, koerper_y + koerper_hoehe - 5)],
+        )
+        for scale_y in range(koerper_y + 9, koerper_y + koerper_hoehe - 4, 8):
+            pygame.draw.line(flaeche, (116, 72, 46), (x + 16, scale_y), (x + 30, scale_y), 2)
+    else:
+        pygame.draw.polygon(
+            flaeche, (197, 207, 213),
+            [(x + 13, koerper_y + 4), (x + 23, koerper_y + 1), (x + 33, koerper_y + 4),
+             (x + 30, koerper_y + 23), (x + 23, koerper_y + 29), (x + 16, koerper_y + 23)],
+        )
+        pygame.draw.line(flaeche, (237, 241, 238), (x + 16, koerper_y + 7), (x + 29, koerper_y + 7), 2)
+        pygame.draw.line(flaeche, (110, 125, 137), (x + 23, koerper_y + 8), (x + 23, koerper_y + 25), 2)
+    pygame.draw.rect(flaeche, GOLD, (x + 9, koerper_y + koerper_hoehe - 8, 28, 6), border_radius=2)
+    pygame.draw.rect(flaeche, (252, 224, 145), (x + 20, koerper_y + koerper_hoehe - 9, 7, 8), border_radius=2)
+
+    pygame.draw.circle(flaeche, (60, 43, 38), (x + 23, kopf_y), 15)
     pygame.draw.circle(flaeche, (235, 190, 150), (x + 23, kopf_y), 13)
-    pygame.draw.arc(flaeche, helm_farbe, (x + 8, kopf_y - 16, 30, 28), 0, math.pi, 6)
-    pygame.draw.rect(flaeche, helm_farbe, (x + 8, kopf_y - 3, 30, 8), border_radius=3)
-    pygame.draw.line(flaeche, DUNKEL, (x + 24, kopf_y), (x + 24 + richtung * 7, kopf_y), 2)
+    pygame.draw.arc(flaeche, helm_farbe, (x + 7, kopf_y - 17, 32, 30), 0, math.pi, 7)
+    pygame.draw.rect(flaeche, helm_farbe, (x + 7, kopf_y - 3, 32, 9), border_radius=3)
+    pygame.draw.line(flaeche, (62, 54, 50), (x + 20, kopf_y), (x + 34, kopf_y), 4)
+    pygame.draw.circle(flaeche, (255, 235, 187), (x + 31, kopf_y - 1), 2)
+    pygame.draw.line(flaeche, (231, 221, 201), (x + 10, kopf_y - 8), (x + 35, kopf_y - 8), 2)
 
     if ist_gladiator:
-        pygame.draw.polygon(flaeche, (204, 53, 42), [(x + 17, kopf_y - 13), (x + 23, kopf_y - 30), (x + 27, kopf_y - 13)])
+        pygame.draw.polygon(
+            flaeche, (143, 35, 38),
+            [(x + 14, kopf_y - 13), (x + 17, kopf_y - 32),
+             (x + 23, kopf_y - 18), (x + 29, kopf_y - 34), (x + 33, kopf_y - 12)],
+        )
+        pygame.draw.line(flaeche, (245, 124, 69), (x + 17, kopf_y - 16), (x + 18, kopf_y - 29), 2)
     else:
-        pygame.draw.line(flaeche, (80, 175, 235), (x + 10, koerper_y + 2), (x + 23, koerper_y + 20), 5)
+        pygame.draw.polygon(
+            flaeche, (68, 153, 222),
+            [(x + 13, kopf_y - 13), (x + 17, kopf_y - 30),
+             (x + 23, kopf_y - 18), (x + 29, kopf_y - 29), (x + 33, kopf_y - 12)],
+        )
+        pygame.draw.line(flaeche, (148, 212, 246), (x + 18, kopf_y - 16), (x + 18, kopf_y - 26), 2)
 
     if jubelt:
         for funke in range(3):
@@ -167,13 +276,28 @@ def kaempfer_zeichnen(flaeche, kaempfer, ist_gladiator, fall_fortschritt=0.0, ju
             funke_y = int(kopf_y - 7 + math.sin(winkel) * 11)
             pygame.draw.circle(flaeche, GOLD, (funke_x, funke_y), 3)
 
-    pygame.draw.ellipse(flaeche, kaempfer.schild_farbe, schild)
-    pygame.draw.ellipse(flaeche, GOLD, schild, 2)
+    schild_spitze = [
+        (schild.centerx, schild.top),
+        (schild.right, schild.top + 6),
+        (schild.right - 2, schild.bottom - 9),
+        (schild.centerx, schild.bottom),
+        (schild.left + 2, schild.bottom - 9),
+        (schild.left, schild.top + 6),
+    ]
+    pygame.draw.polygon(flaeche, (60, 43, 38), schild_spitze)
+    pygame.draw.polygon(
+        flaeche, kaempfer.schild_farbe,
+        [(schild.centerx, schild.top + 3), (schild.right - 3, schild.top + 7),
+         (schild.right - 4, schild.bottom - 10), (schild.centerx, schild.bottom - 3),
+         (schild.left + 4, schild.bottom - 10), (schild.left + 3, schild.top + 7)],
+    )
+    pygame.draw.polygon(flaeche, GOLD, schild_spitze, 2)
     pygame.draw.line(
         flaeche, (250, 230, 175),
-        (schild.centerx, schild.top + 5),
-        (schild.centerx, schild.bottom - 5), 2,
+        (schild.centerx, schild.top + 8),
+        (schild.centerx, schild.bottom - 8), 2,
     )
+    pygame.draw.line(flaeche, (250, 230, 175), (schild.centerx - 5, schild.centery), (schild.centerx + 5, schild.centery), 2)
 
     hand_x = x + (10 if richtung > 0 else 36)
     hand_y = koerper_y + (11 if kaempfer.duckt else (-12 if jubelt else -7))
@@ -261,6 +385,8 @@ async def main():
     pygame.init()
     scherm = pygame.display.set_mode((BREITE, BILDSCHIRM_HOEHE))
     arena = scherm.subsurface((0, 0, BREITE, ARENA_HOEHE))
+    arena_hintergrund = pygame.Surface((BREITE, ARENA_HOEHE))
+    arena_zeichnen(arena_hintergrund)
     pygame.display.set_caption("Ritter-Kampf")
     klok = pygame.time.Clock()
     schrift = pygame.font.Font(None, 30)
@@ -464,15 +590,25 @@ async def main():
 
         # Die Arena zeigt Trefferstand, Figuren und die grosse Neustartmeldung.
         scherm.fill((40, 35, 40))
-        arena_zeichnen(arena)
+        arena.blit(arena_hintergrund, (0, 0))
         for x, text in ((175, "RITTER"), (725, "GLADIATOR")):
             farbe = BLAU if text == "RITTER" else ROT
             punktestand = ritter_treffer if text == "RITTER" else gladiator_treffer
+            tafel = pygame.Rect(x - 104, 12, 208, 68)
+            pygame.draw.rect(arena, (54, 43, 41), tafel, border_radius=12)
+            pygame.draw.rect(arena, GOLD, tafel, 2, border_radius=12)
+            pygame.draw.line(arena, farbe, (tafel.left + 12, tafel.top + 4), (tafel.right - 12, tafel.top + 4), 3)
             label = schrift.render(text + "  " + str(punktestand) + "/3", True, WEISS)
-            arena.blit(label, label.get_rect(center=(x, 35)))
+            arena.blit(label, label.get_rect(center=(x, 34)))
             for punkt in range(3):
-                pygame.draw.circle(arena, GOLD if punkt < punktestand else (100, 79, 57), (x - 27 + punkt * 27, 67), 8)
-            pygame.draw.line(arena, farbe, (x - 60, 80), (x + 60, 80), 4)
+                innen_farbe = GOLD if punkt < punktestand else (100, 79, 57)
+                pygame.draw.circle(arena, (35, 29, 30), (x - 25 + punkt * 25, 62), 9)
+                pygame.draw.circle(arena, innen_farbe, (x - 25 + punkt * 25, 61), 6)
+
+        pygame.draw.circle(arena, (62, 43, 39), (BREITE // 2, 45), 27)
+        pygame.draw.circle(arena, GOLD, (BREITE // 2, 45), 27, 2)
+        vs_text = schrift.render("VS", True, WEISS)
+        arena.blit(vs_text, vs_text.get_rect(center=(BREITE // 2, 45)))
 
         ritter_fall = fall_timer / FALL_DAUER if fall_kaempfer is ritter else 0
         gladiator_fall = fall_timer / FALL_DAUER if fall_kaempfer is gladiator else 0
@@ -484,10 +620,28 @@ async def main():
             funke_x = ritter.rect.centerx + (ritter.gesicht * 30)
             pygame.draw.circle(arena, (255, 245, 130), (funke_x, BODEN_Y - 49), 13, 3)
 
+        pygame.draw.line(scherm, GOLD, (0, ARENA_HOEHE), (BREITE, ARENA_HOEHE), 3)
         for name, label, knopf in TOUCH_TASTEN:
-            farbe = (65, 82, 105) if name not in ("angriff", "blocken") else (111, 63, 53)
-            pygame.draw.rect(scherm, farbe, knopf, border_radius=12)
-            pygame.draw.rect(scherm, (220, 205, 175), knopf, 2, border_radius=12)
+            if name == "angriff":
+                farbe = (147, 63, 47)
+                aktiv = angriff_angefragt or maus_taste == name or touch_taste == name
+            elif name == "blocken":
+                farbe = (48, 91, 137)
+                aktiv = blocken
+            else:
+                farbe = (68, 73, 82)
+                aktiv = (
+                    (name == "links" and richtung < 0)
+                    or (name == "rechts" and richtung > 0)
+                    or (name == "springen" and springen)
+                    or (name == "ducken" and ducken)
+                )
+            schatten = knopf.move(0, 4)
+            pygame.draw.rect(scherm, (20, 17, 20), schatten, border_radius=12)
+            hell_farbe = tuple(min(255, anteil + (28 if aktiv else 12)) for anteil in farbe)
+            pygame.draw.rect(scherm, hell_farbe, knopf, border_radius=12)
+            pygame.draw.rect(scherm, (238, 205, 137), knopf, 2, border_radius=12)
+            pygame.draw.line(scherm, (255, 236, 183), (knopf.left + 12, knopf.top + 4), (knopf.right - 12, knopf.top + 4), 2)
             tekst = schrift.render(label, True, WEISS)
             scherm.blit(tekst, tekst.get_rect(center=knopf.center))
         hint = schrift.render("Pfeile: bewegen / springen / ducken   Strg: Angriff   Alt: Schild", True, WEISS)
